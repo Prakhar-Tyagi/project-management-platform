@@ -1,6 +1,6 @@
 import { getToken } from "@/lib/auth";
-import { API_BASE_URL, BACKEND_ORIGIN } from "@/lib/config";
-import type { ApiErrorDetail, HealthStatus } from "@/types/api";
+import { API_BASE_URL } from "@/lib/config";
+import type { ApiErrorDetail } from "@/types/api";
 
 export class ApiError extends Error {
   status: number;
@@ -51,16 +51,4 @@ export async function apiRequest<T>(
   }
 
   return (await response.json()) as T;
-}
-
-export async function checkBackendHealth(): Promise<HealthStatus> {
-  const response = await fetch(`${BACKEND_ORIGIN}/health`, {
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    throw new ApiError("Backend health check failed", response.status);
-  }
-
-  return (await response.json()) as HealthStatus;
 }

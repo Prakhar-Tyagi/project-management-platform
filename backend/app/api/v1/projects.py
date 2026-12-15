@@ -74,6 +74,16 @@ def delete_project(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+@router.get("/{project_id}/members", response_model=List[ProjectMemberResponse])
+def list_members(
+    project_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> List[ProjectMember]:
+    """List members of a project."""
+    return project_service.list_project_members(db, current_user, project_id)
+
+
 @router.post(
     "/{project_id}/members",
     response_model=ProjectMemberResponse,

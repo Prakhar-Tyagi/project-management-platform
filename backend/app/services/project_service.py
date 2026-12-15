@@ -10,11 +10,13 @@ from app.models.user import User
 from app.schemas.project import ProjectCreate, ProjectMemberAdd, ProjectUpdate
 
 
-def _get_project_or_404(db: Session, project_id: int) -> Project:
-    """Fetch a project with memberships loaded or raise 404."""
+def get_project_or_404(db: Session, project_id: int) -> Project:
+    """Fetch a project with memberships and member users loaded or raise 404."""
     stmt = (
         select(Project)
-        .options(selectinload(Project.memberships))
+        .options(
+            selectinload(Project.memberships).selectinload(ProjectMember.user)
+        )
         .where(Project.id == project_id)
     )
     project = db.scalar(stmt)
@@ -44,7 +46,7 @@ def create_project(
     )
     db.add(owner_membership)
     db.commit()
-    return _get_project_or_404(db, project.id)
+    return get_project_or_404(db, project.id)
 
 
 def list_user_projects(db: Session, current_user: User) -> List[Project]:
@@ -52,16 +54,27 @@ def list_user_projects(db: Session, current_user: User) -> List[Project]:
     stmt = (
         select(Project)
         .join(ProjectMember, ProjectMember.project_id == Project.id)
-        .options(selectinload(Project.memberships))
+        .options(
+            selectinload(Project.memberships).selectinload(ProjectMember.user)
+        )
         .where(ProjectMember.user_id == current_user.id)
         .order_by(Project.id.asc())
     )
     return list(db.scalars(stmt).all())
 
 
+def list_project_members(
+    db: Session, current_user: User, project_id: int
+) -> List[ProjectMember]:
+    """List project members with user details (project members only)."""
+    project = get_project_or_404(db, project_id)
+    authorize(current_user, "project:view", project)
+    return list(project.memberships)
+
+
 def get_project(db: Session, current_user: User, project_id: int) -> Project:
     """Return a project if the user is authorized to view it."""
-    project = _get_project_or_404(db, project_id)
+    project = get_project_or_404(db, project_id)
     authorize(current_user, "project:view", project)
     return project
 
@@ -73,7 +86,7 @@ def update_project(
     project_in: ProjectUpdate,
 ) -> Project:
     """Update project fields if the user is the project owner."""
-    project = _get_project_or_404(db, project_id)
+    project = get_project_or_404(db, project_id)
     authorize(current_user, "project:update", project)
 
     updates = project_in.model_dump(exclude_unset=True)
@@ -81,12 +94,12 @@ def update_project(
         setattr(project, field, value)
 
     db.commit()
-    return _get_project_or_404(db, project.id)
+    return get_project_or_404(db, project.id)
 
 
 def delete_project(db: Session, current_user: User, project_id: int) -> None:
     """Delete a project if the user is the project owner."""
-    project = _get_project_or_404(db, project_id)
+    project = get_project_or_404(db, project_id)
     authorize(current_user, "project:delete", project)
 
     db.delete(project)
@@ -100,7 +113,7 @@ def add_project_member(
     member_in: ProjectMemberAdd,
 ) -> ProjectMember:
     """Add a user as a member of a project (owner only)."""
-    project = _get_project_or_404(db, project_id)
+    project = get_project_or_404(db, project_id)
     authorize(current_user, "project:manage_members", project)
 
     target_user = db.scalar(select(User).where(User.id == member_in.user_id))
@@ -128,8 +141,11 @@ def add_project_member(
     )
     db.add(membership)
     db.commit()
-    db.refresh(membership)
-    return membership
+    return db.scalar(
+        select(ProjectMember)
+        .options(selectinload(ProjectMember.user))
+        .where(ProjectMember.id == membership.id)
+    )  # type: ignore[return-value]
 
 
 def remove_project_member(
@@ -139,7 +155,7 @@ def remove_project_member(
     user_id: int,
 ) -> None:
     """Remove a member from a project (owner only)."""
-    project = _get_project_or_404(db, project_id)
+    project = get_project_or_404(db, project_id)
     authorize(current_user, "project:manage_members", project)
 
     if user_id == project.owner_id:

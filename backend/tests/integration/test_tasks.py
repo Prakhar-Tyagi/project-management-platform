@@ -237,7 +237,7 @@ def test_task_update_delete_and_complete_pbac(client: TestClient) -> None:
         headers=ctx["assignee"]["headers"],
     )
     assert comp.status_code == 200
-    assert comp.json()["status"] == "Done"
+    assert comp.json()["status"] == "Completed"
 
     # Owner can delete a Todo task
     todo_task = client.post(

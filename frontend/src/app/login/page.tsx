@@ -4,6 +4,7 @@ import { Suspense, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { AuthCard } from "@/components/auth/AuthCard";
+import { ErrorAlert } from "@/components/ui/ErrorAlert";
 import { ApiError } from "@/lib/api";
 import { loginUser } from "@/lib/auth";
 
@@ -68,12 +69,7 @@ function LoginForm() {
         )}
 
         {error && (
-          <div
-            role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
-          >
-            {error}
-          </div>
+          <ErrorAlert message={error} onDismiss={() => setError(null)} />
         )}
 
         <div>

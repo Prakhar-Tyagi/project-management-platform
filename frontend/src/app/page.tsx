@@ -28,7 +28,7 @@ const FEATURES = [
     badge: "Tasks",
     title: "Focused Task Workflows",
     description:
-      "Create, assign, prioritize, search, and filter tasks across Todo, In Progress, and Done stages without clutter.",
+      "Create, assign, prioritize, search, and filter tasks across Todo, In Progress, and Completed stages without clutter.",
     icon: (
       <svg
         className="h-5 w-5"

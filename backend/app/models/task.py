@@ -35,7 +35,7 @@ class TaskStatus(str, Enum):
 
     TODO = "Todo"
     IN_PROGRESS = "In Progress"
-    DONE = "Done"
+    COMPLETED = "Completed"
 
 
 class Task(Base):

@@ -28,17 +28,17 @@ def get_dashboard_stats(
         select(
             func.count(Task.id).label("total_tasks"),
             func.coalesce(
-                func.sum(case((Task.status == TaskStatus.DONE, 1), else_=0)),
+                func.sum(case((Task.status == TaskStatus.COMPLETED, 1), else_=0)),
                 0,
             ).label("completed_tasks"),
             func.coalesce(
-                func.sum(case((Task.status != TaskStatus.DONE, 1), else_=0)),
+                func.sum(case((Task.status != TaskStatus.COMPLETED, 1), else_=0)),
                 0,
             ).label("pending_tasks"),
             func.count(
                 func.distinct(
                     case(
-                        (Task.status != TaskStatus.DONE, Task.project_id),
+                        (Task.status != TaskStatus.COMPLETED, Task.project_id),
                         else_=None,
                     )
                 )

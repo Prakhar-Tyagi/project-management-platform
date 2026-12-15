@@ -11,6 +11,16 @@ class UserCreate(BaseModel):
     password: str = Field(..., min_length=8, max_length=128)
 
 
+class UserSummary(BaseModel):
+    """Safe, minimal user representation for search and member listings."""
+
+    id: int
+    name: str
+    email: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class UserResponse(BaseModel):
     """Schema for returning user details without sensitive fields."""
 

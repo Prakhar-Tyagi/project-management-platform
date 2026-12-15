@@ -8,7 +8,7 @@ const MOCK_TASKS = [
   {
     id: "TF-104",
     title: "Enforce PBAC policy checks in task service",
-    status: "Done",
+    status: "Completed",
     priority: "High",
     assignee: "AK",
     due: "Dec 14",
@@ -40,7 +40,8 @@ const MOCK_TASKS = [
 ];
 
 const STATUS_STYLES: Record<string, string> = {
-  Done: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300",
+  Completed:
+    "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300",
   "In Progress":
     "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300",
   Todo: "border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300",

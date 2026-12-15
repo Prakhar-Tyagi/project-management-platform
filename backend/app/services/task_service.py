@@ -10,22 +10,7 @@ from app.models.project import Project
 from app.models.task import Task, TaskPriority, TaskStatus
 from app.models.user import User
 from app.schemas.task import TaskCreate, TaskListResponse, TaskUpdate
-
-
-def _get_project_or_404(db: Session, project_id: int) -> Project:
-    """Fetch a project with memberships loaded or raise 404."""
-    stmt = (
-        select(Project)
-        .options(selectinload(Project.memberships))
-        .where(Project.id == project_id)
-    )
-    project = db.scalar(stmt)
-    if project is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Project not found.",
-        )
-    return project
+from app.services.project_service import get_project_or_404
 
 
 def _get_task_or_404(db: Session, task_id: int) -> Task:
@@ -62,7 +47,7 @@ def create_task(
     task_in: TaskCreate,
 ) -> Task:
     """Create a task inside a project (project members only)."""
-    project = _get_project_or_404(db, project_id)
+    project = get_project_or_404(db, project_id)
     authorize(current_user, "task:create", project)
     _validate_assignee_is_member(project, task_in.assignee_id)
 
@@ -76,7 +61,7 @@ def create_task(
         status=task_in.status,
         due_date=task_in.due_date,
     )
-    if task.status == TaskStatus.DONE:
+    if task.status == TaskStatus.COMPLETED:
         authorize(current_user, "task:complete", task)
 
     db.add(task)
@@ -96,7 +81,7 @@ def list_project_tasks(
     page_size: int = 10,
 ) -> TaskListResponse:
     """List tasks for a project with search, filters, and pagination."""
-    project = _get_project_or_404(db, project_id)
+    project = get_project_or_404(db, project_id)
     authorize(current_user, "project:view", project)
 
     base_stmt = select(Task).where(Task.project_id == project_id)
@@ -149,7 +134,7 @@ def update_task(
     for field, value in updates.items():
         setattr(task, field, value)
 
-    if updates.get("status") == TaskStatus.DONE:
+    if updates.get("status") == TaskStatus.COMPLETED:
         authorize(current_user, "task:complete", task)
 
     db.commit()
@@ -166,10 +151,10 @@ def delete_task(db: Session, current_user: User, task_id: int) -> None:
 
 
 def complete_task(db: Session, current_user: User, task_id: int) -> Task:
-    """Mark a task as Done (assignee only, with required fields populated)."""
+    """Mark a task as Completed (assignee only, with required fields populated)."""
     task = _get_task_or_404(db, task_id)
     authorize(current_user, "task:complete", task)
 
-    task.status = TaskStatus.DONE
+    task.status = TaskStatus.COMPLETED
     db.commit()
     return _get_task_or_404(db, task.id)

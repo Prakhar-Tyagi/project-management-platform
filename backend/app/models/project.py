@@ -52,6 +52,11 @@ class Project(Base):
         """Return IDs of all users who are members of this project."""
         return [membership.user_id for membership in self.memberships]
 
+    @property
+    def members(self) -> List["ProjectMember"]:
+        """Return membership records with user details."""
+        return self.memberships
+
 
 class ProjectMember(Base):
     """SQLAlchemy ORM model linking users to projects."""
@@ -86,3 +91,13 @@ class ProjectMember(Base):
         "Project", back_populates="memberships"
     )
     user: Mapped["User"] = relationship("User")
+
+    @property
+    def name(self) -> str:
+        """Return the member user's display name."""
+        return self.user.name
+
+    @property
+    def email(self) -> str:
+        """Return the member user's email address."""
+        return self.user.email

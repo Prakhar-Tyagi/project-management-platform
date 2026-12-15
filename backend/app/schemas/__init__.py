@@ -18,6 +18,7 @@ from app.schemas.user import (
     TokenResponse,
     UserCreate,
     UserResponse,
+    UserSummary,
 )
 
 __all__ = [
@@ -36,4 +37,5 @@ __all__ = [
     "TokenResponse",
     "UserCreate",
     "UserResponse",
+    "UserSummary",
 ]
