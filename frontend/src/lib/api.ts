@@ -1,3 +1,4 @@
+import { getToken } from "@/lib/auth";
 import { API_BASE_URL, BACKEND_ORIGIN } from "@/lib/config";
 import type { ApiErrorDetail, HealthStatus } from "@/types/api";
 
@@ -21,6 +22,10 @@ export async function apiRequest<T>(
   const headers = new Headers(options.headers);
   if (options.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
+  }
+  const token = getToken();
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
   }
 
   const response = await fetch(url, {
