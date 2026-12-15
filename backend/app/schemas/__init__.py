@@ -1,3 +1,10 @@
+from app.schemas.project import (
+    ProjectCreate,
+    ProjectMemberAdd,
+    ProjectMemberResponse,
+    ProjectResponse,
+    ProjectUpdate,
+)
 from app.schemas.user import (
     LoginRequest,
     LogoutResponse,
@@ -9,6 +16,11 @@ from app.schemas.user import (
 __all__ = [
     "LoginRequest",
     "LogoutResponse",
+    "ProjectCreate",
+    "ProjectMemberAdd",
+    "ProjectMemberResponse",
+    "ProjectResponse",
+    "ProjectUpdate",
     "TokenResponse",
     "UserCreate",
     "UserResponse",

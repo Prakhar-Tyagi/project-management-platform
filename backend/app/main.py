@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.auth import router as auth_router
+from app.api.v1.projects import router as projects_router
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -37,4 +38,8 @@ def health_check() -> dict[str, str]:
 app.include_router(
     auth_router,
     prefix=f"{settings.api_v1_prefix}/auth",
+)
+app.include_router(
+    projects_router,
+    prefix=f"{settings.api_v1_prefix}/projects",
 )

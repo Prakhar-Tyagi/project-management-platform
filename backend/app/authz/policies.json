@@ -17,6 +17,12 @@
       { "left": "user.id", "op": "eq", "right": "resource.owner_id" }
     ]
   },
+  "project:manage_members": {
+    "match": "all",
+    "conditions": [
+      { "left": "user.id", "op": "eq", "right": "resource.owner_id" }
+    ]
+  },
   "task:create": {
     "match": "any",
     "conditions": [
