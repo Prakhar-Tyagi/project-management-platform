@@ -98,12 +98,18 @@ function ProjectDetailContent() {
     return (
       <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
         <p className="font-semibold">{error ?? "Project not found."}</p>
-        <Link
-          href="/projects"
-          className="mt-3 inline-block font-semibold underline"
-        >
-          &larr; Back to Projects
-        </Link>
+        <div className="mt-4 flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => void loadProject()}
+            className="font-semibold underline"
+          >
+            Retry
+          </button>
+          <Link href="/projects" className="font-semibold underline">
+            &larr; Back to Projects
+          </Link>
+        </div>
       </div>
     );
   }

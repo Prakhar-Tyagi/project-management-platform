@@ -7,6 +7,12 @@ import { AuthCard } from "@/components/auth/AuthCard";
 import { ErrorAlert } from "@/components/ui/ErrorAlert";
 import { ApiError } from "@/lib/api";
 import { loginUser } from "@/lib/auth";
+import { inputClassName, isValidEmail } from "@/lib/validation";
+
+interface LoginFieldErrors {
+  email?: string;
+  password?: string;
+}
 
 function LoginForm() {
   const router = useRouter();
@@ -15,20 +21,32 @@ function LoginForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(null);
-
-    const trimmedEmail = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setError("Please enter a valid email address.");
+    if (loading) {
       return;
     }
+
+    setError(null);
+    const trimmedEmail = email.trim();
+    const nextErrors: LoginFieldErrors = {};
+
+    if (!trimmedEmail) {
+      nextErrors.email = "Email address is required.";
+    } else if (!isValidEmail(trimmedEmail)) {
+      nextErrors.email = "Please enter a valid email address.";
+    }
+
     if (!password) {
-      setError("Please enter your password.");
+      nextErrors.password = "Password is required.";
+    }
+
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
       return;
     }
 
@@ -40,11 +58,11 @@ function LoginForm() {
       });
       router.push("/dashboard");
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message);
-      } else {
-        setError("Unable to sign in. Please try again.");
-      }
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : "Unable to sign in. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -86,10 +104,21 @@ function LoginForm() {
             autoComplete="email"
             required
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (fieldErrors.email) {
+                setFieldErrors((prev) => ({ ...prev, email: undefined }));
+              }
+            }}
             placeholder="alex@company.com"
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
+            aria-invalid={Boolean(fieldErrors.email)}
+            className={inputClassName(Boolean(fieldErrors.email))}
           />
+          {fieldErrors.email && (
+            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+              {fieldErrors.email}
+            </p>
+          )}
         </div>
 
         <div>
@@ -106,10 +135,21 @@ function LoginForm() {
             autoComplete="current-password"
             required
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              if (fieldErrors.password) {
+                setFieldErrors((prev) => ({ ...prev, password: undefined }));
+              }
+            }}
             placeholder="Enter your password"
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
+            aria-invalid={Boolean(fieldErrors.password)}
+            className={inputClassName(Boolean(fieldErrors.password))}
           />
+          {fieldErrors.password && (
+            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+              {fieldErrors.password}
+            </p>
+          )}
         </div>
 
         <button

@@ -59,6 +59,7 @@ export function TaskSection({ project }: TaskSectionProps) {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [updatingTaskId, setUpdatingTaskId] = useState<number | null>(null);
 
   const loadTasks = useCallback(async () => {
     setLoading(true);
@@ -102,6 +103,10 @@ export function TaskSection({ project }: TaskSectionProps) {
   }
 
   async function handleQuickStatusChange(task: Task, nextStatus: TaskStatus) {
+    if (updatingTaskId === task.id) {
+      return;
+    }
+    setUpdatingTaskId(task.id);
     setActionError(null);
     try {
       if (nextStatus === "Completed") {
@@ -114,6 +119,8 @@ export function TaskSection({ project }: TaskSectionProps) {
       setActionError(
         err instanceof ApiError ? err.message : "Failed to update task status."
       );
+    } finally {
+      setUpdatingTaskId(null);
     }
   }
 
@@ -246,12 +253,44 @@ export function TaskSection({ project }: TaskSectionProps) {
         </div>
       ) : tasks.length === 0 ? (
         <div className="px-6 py-12 text-center">
-          <p className="text-sm font-medium text-slate-900 dark:text-white">
-            No tasks match your view
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Create a new task or adjust your search and filter criteria.
-          </p>
+          {search || statusFilter || priorityFilter ? (
+            <>
+              <p className="text-sm font-medium text-slate-900 dark:text-white">
+                No tasks match your search or filters
+              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Try clearing filters or searching for a different keyword.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setStatusFilter("");
+                  setPriorityFilter("");
+                  setPage(1);
+                }}
+                className="mt-4 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                Clear Filters
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-medium text-slate-900 dark:text-white">
+                No tasks in this project yet
+              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Create your first task to start tracking progress.
+              </p>
+              <button
+                type="button"
+                onClick={() => setCreateOpen(true)}
+                className="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+              >
+                + Create First Task
+              </button>
+            </>
+          )}
         </div>
       ) : (
         <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -305,6 +344,7 @@ export function TaskSection({ project }: TaskSectionProps) {
               <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <select
                   value={task.status}
+                  disabled={updatingTaskId === task.id}
                   onChange={(e) =>
                     void handleQuickStatusChange(
                       task,
@@ -312,7 +352,7 @@ export function TaskSection({ project }: TaskSectionProps) {
                     )
                   }
                   aria-label={`Change status for ${task.title}`}
-                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
                 >
                   <option value="Todo">Todo</option>
                   <option value="In Progress">In Progress</option>

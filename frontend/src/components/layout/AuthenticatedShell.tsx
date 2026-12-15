@@ -10,7 +10,12 @@ import {
   type ReactNode,
 } from "react";
 
-import { clearToken, getCurrentUser, getToken } from "@/lib/auth";
+import {
+  AUTH_CHANGE_EVENT,
+  clearToken,
+  getCurrentUser,
+  getToken,
+} from "@/lib/auth";
 import type { User } from "@/types/api";
 
 const AuthUserContext = createContext<User | null>(null);
@@ -60,6 +65,18 @@ export function AuthenticatedShell({ children }: { children: ReactNode }) {
 
     return () => {
       active = false;
+    };
+  }, [router]);
+
+  useEffect(() => {
+    const handleAuthChange = () => {
+      if (!getToken()) {
+        router.replace("/login");
+      }
+    };
+    window.addEventListener(AUTH_CHANGE_EVENT, handleAuthChange);
+    return () => {
+      window.removeEventListener(AUTH_CHANGE_EVENT, handleAuthChange);
     };
   }, [router]);
 

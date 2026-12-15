@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 
 import { ErrorAlert } from "@/components/ui/ErrorAlert";
 import { ApiError } from "@/lib/api";
+import { inputClassName } from "@/lib/validation";
 import type { Project, ProjectCreate, ProjectUpdate } from "@/types/api";
 
 interface ProjectFormModalProps {
@@ -11,6 +12,11 @@ interface ProjectFormModalProps {
   initialProject?: Project | null;
   onClose: () => void;
   onSubmit: (payload: ProjectCreate | ProjectUpdate) => Promise<void>;
+}
+
+interface ProjectFieldErrors {
+  name?: string;
+  description?: string;
 }
 
 export function ProjectFormModal({
@@ -22,6 +28,7 @@ export function ProjectFormModal({
   const isEditing = Boolean(initialProject);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<ProjectFieldErrors>({});
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -29,6 +36,7 @@ export function ProjectFormModal({
     if (open) {
       setName(initialProject?.name ?? "");
       setDescription(initialProject?.description ?? "");
+      setFieldErrors({});
       setError(null);
     }
   }, [open, initialProject]);
@@ -39,11 +47,27 @@ export function ProjectFormModal({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(null);
+    if (saving) {
+      return;
+    }
 
+    setError(null);
     const trimmedName = name.trim();
+    const trimmedDescription = description.trim();
+    const nextErrors: ProjectFieldErrors = {};
+
     if (!trimmedName) {
-      setError("Project name is required.");
+      nextErrors.name = "Project name is required.";
+    } else if (trimmedName.length > 255) {
+      nextErrors.name = "Project name must be 255 characters or fewer.";
+    }
+
+    if (trimmedDescription.length > 2000) {
+      nextErrors.description = "Description must be 2000 characters or fewer.";
+    }
+
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
       return;
     }
 
@@ -51,7 +75,7 @@ export function ProjectFormModal({
     try {
       await onSubmit({
         name: trimmedName,
-        description: description.trim() || null,
+        description: trimmedDescription || null,
       });
       onClose();
     } catch (err) {
@@ -71,7 +95,7 @@ export function ProjectFormModal({
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
           {isEditing ? "Edit Project" : "Create Project"}
         </h2>
@@ -99,10 +123,21 @@ export function ProjectFormModal({
               required
               maxLength={255}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (fieldErrors.name) {
+                  setFieldErrors((prev) => ({ ...prev, name: undefined }));
+                }
+              }}
               placeholder="Core Platform"
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
+              aria-invalid={Boolean(fieldErrors.name)}
+              className={inputClassName(Boolean(fieldErrors.name))}
             />
+            {fieldErrors.name && (
+              <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                {fieldErrors.name}
+              </p>
+            )}
           </div>
 
           <div>
@@ -117,10 +152,24 @@ export function ProjectFormModal({
               rows={3}
               maxLength={2000}
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                if (fieldErrors.description) {
+                  setFieldErrors((prev) => ({
+                    ...prev,
+                    description: undefined,
+                  }));
+                }
+              }}
               placeholder="Optional summary of goals and scope..."
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500"
+              aria-invalid={Boolean(fieldErrors.description)}
+              className={inputClassName(Boolean(fieldErrors.description))}
             />
+            {fieldErrors.description && (
+              <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                {fieldErrors.description}
+              </p>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-2">

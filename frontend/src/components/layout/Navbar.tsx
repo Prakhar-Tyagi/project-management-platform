@@ -62,7 +62,7 @@ export function Navbar() {
             <>
               <Link
                 href="/dashboard"
-                className="rounded-lg px-3.5 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="whitespace-nowrap rounded-lg px-3 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 sm:px-3.5"
               >
                 Dashboard
               </Link>
@@ -70,7 +70,7 @@ export function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 sm:px-3.5"
               >
                 {loggingOut ? "Signing out..." : "Sign Out"}
               </button>
@@ -79,13 +79,13 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className="rounded-lg px-3.5 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="whitespace-nowrap rounded-lg px-3 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 sm:px-3.5"
               >
                 Sign In
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-indigo-600 px-3.5 py-2 text-white shadow-sm transition hover:bg-indigo-700"
+                className="whitespace-nowrap rounded-lg bg-indigo-600 px-3 py-2 text-white shadow-sm transition hover:bg-indigo-700 sm:px-3.5"
               >
                 Get Started
               </Link>
