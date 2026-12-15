@@ -1,0 +1,53 @@
+{
+  "project:view": {
+    "match": "all",
+    "conditions": [
+      { "left": "user.id", "op": "in", "right": "resource.member_ids" }
+    ]
+  },
+  "project:update": {
+    "match": "all",
+    "conditions": [
+      { "left": "user.id", "op": "eq", "right": "resource.owner_id" }
+    ]
+  },
+  "project:delete": {
+    "match": "all",
+    "conditions": [
+      { "left": "user.id", "op": "eq", "right": "resource.owner_id" }
+    ]
+  },
+  "task:create": {
+    "match": "any",
+    "conditions": [
+      { "left": "user.id", "op": "in", "right": "resource.member_ids" },
+      { "left": "user.id", "op": "in", "right": "context.member_ids" }
+    ]
+  },
+  "task:update": {
+    "match": "any",
+    "conditions": [
+      { "left": "user.id", "op": "eq", "right": "resource.creator_id" },
+      { "left": "user.id", "op": "eq", "right": "resource.assignee_id" }
+    ]
+  },
+  "task:delete": {
+    "match": "all",
+    "conditions": [
+      { "left": "resource.status", "op": "eq_ci", "right": "todo" },
+      { "left": "user.id", "op": "eq", "right": "resource.owner_id" }
+    ]
+  },
+  "task:complete": {
+    "match": "all",
+    "conditions": [
+      { "left": "resource.assignee_id", "op": "not_none" },
+      { "left": "user.id", "op": "eq", "right": "resource.assignee_id" },
+      {
+        "left": "resource",
+        "op": "all_filled",
+        "right": ["title", "description", "priority", "due_date"]
+      }
+    ]
+  }
+}
