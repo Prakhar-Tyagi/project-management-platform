@@ -1,3 +1,4 @@
+from enum import Enum
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -45,6 +46,8 @@ def _resolve_path(env: Dict[str, Any], path: str) -> Any:
         current = _get_attr_or_key(current, part)
         if current is None:
             return None
+    if isinstance(current, Enum):
+        return current.value
     return current
 
 

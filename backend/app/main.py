@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.auth import router as auth_router
 from app.api.v1.projects import router as projects_router
+from app.api.v1.tasks import router as tasks_router
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -42,4 +43,8 @@ app.include_router(
 app.include_router(
     projects_router,
     prefix=f"{settings.api_v1_prefix}/projects",
+)
+app.include_router(
+    tasks_router,
+    prefix=settings.api_v1_prefix,
 )

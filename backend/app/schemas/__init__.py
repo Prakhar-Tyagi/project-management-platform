@@ -5,6 +5,12 @@ from app.schemas.project import (
     ProjectResponse,
     ProjectUpdate,
 )
+from app.schemas.task import (
+    TaskCreate,
+    TaskListResponse,
+    TaskResponse,
+    TaskUpdate,
+)
 from app.schemas.user import (
     LoginRequest,
     LogoutResponse,
@@ -21,6 +27,10 @@ __all__ = [
     "ProjectMemberResponse",
     "ProjectResponse",
     "ProjectUpdate",
+    "TaskCreate",
+    "TaskListResponse",
+    "TaskResponse",
+    "TaskUpdate",
     "TokenResponse",
     "UserCreate",
     "UserResponse",
