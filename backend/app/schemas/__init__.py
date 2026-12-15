@@ -1,3 +1,4 @@
+from app.schemas.dashboard import DashboardStatsResponse
 from app.schemas.project import (
     ProjectCreate,
     ProjectMemberAdd,
@@ -20,6 +21,7 @@ from app.schemas.user import (
 )
 
 __all__ = [
+    "DashboardStatsResponse",
     "LoginRequest",
     "LogoutResponse",
     "ProjectCreate",
