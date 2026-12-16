@@ -22,6 +22,12 @@ router = APIRouter(tags=["Tasks"])
     "/projects/{project_id}/tasks",
     response_model=TaskResponse,
     status_code=status.HTTP_201_CREATED,
+    responses={
+        400: {"description": "Assignee is not a project member."},
+        401: {"description": "Not authenticated."},
+        403: {"description": "Only project members may create tasks."},
+        404: {"description": "Project not found."},
+    },
 )
 def create_task(
     project_id: int,
@@ -74,7 +80,16 @@ def get_task(
     return task_service.get_task(db, current_user, task_id)
 
 
-@router.patch("/tasks/{task_id}", response_model=TaskResponse)
+@router.patch(
+    "/tasks/{task_id}",
+    response_model=TaskResponse,
+    responses={
+        400: {"description": "Assignee is not a project member."},
+        401: {"description": "Not authenticated."},
+        403: {"description": "Only the creator or assignee may update this task."},
+        404: {"description": "Task not found."},
+    },
+)
 def update_task(
     task_id: int,
     task_in: TaskUpdate,
@@ -85,7 +100,15 @@ def update_task(
     return task_service.update_task(db, current_user, task_id, task_in)
 
 
-@router.delete("/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/tasks/{task_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        401: {"description": "Not authenticated."},
+        403: {"description": "Only the project owner may delete a Todo task."},
+        404: {"description": "Task not found."},
+    },
+)
 def delete_task(
     task_id: int,
     db: Session = Depends(get_db),
@@ -96,7 +119,15 @@ def delete_task(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.patch("/tasks/{task_id}/complete", response_model=TaskResponse)
+@router.patch(
+    "/tasks/{task_id}/complete",
+    response_model=TaskResponse,
+    responses={
+        401: {"description": "Not authenticated."},
+        403: {"description": "Only the assignee may complete a task with all required fields filled."},
+        404: {"description": "Task not found."},
+    },
+)
 def complete_task(
     task_id: int,
     db: Session = Depends(get_db),

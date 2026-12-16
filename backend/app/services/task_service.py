@@ -10,6 +10,8 @@ from app.models.project import Project
 from app.models.task import Task, TaskPriority, TaskStatus
 from app.models.user import User
 from app.schemas.task import TaskCreate, TaskListResponse, TaskUpdate
+from app.services.activity_service import record_activity
+from app.services.notification_service import create_notification
 from app.services.project_service import get_project_or_404
 
 
@@ -65,6 +67,30 @@ def create_task(
         authorize(current_user, "task:complete", task)
 
     db.add(task)
+    db.flush()
+
+    record_activity(
+        db,
+        actor=current_user,
+        action="task.created",
+        resource_type="Task",
+        resource_id=task.id,
+        resource_name=task.title,
+        project_id=project.id,
+        description=f"Created task '{task.title}'.",
+    )
+    if task.assignee_id is not None:
+        create_notification(
+            db,
+            recipient_id=task.assignee_id,
+            actor_id=current_user.id,
+            title="New task assigned",
+            message=f"You were assigned to '{task.title}' in '{project.name}'.",
+            notification_type="task_assigned",
+            project_id=project.id,
+            task_id=task.id,
+        )
+
     db.commit()
     return _get_task_or_404(db, task.id)
 
@@ -127,6 +153,7 @@ def update_task(
     task = _get_task_or_404(db, task_id)
     authorize(current_user, "task:update", task)
 
+    old_assignee_id = task.assignee_id
     updates = task_in.model_dump(exclude_unset=True)
     if "assignee_id" in updates:
         _validate_assignee_is_member(task.project, updates["assignee_id"])
@@ -137,6 +164,49 @@ def update_task(
     if updates.get("status") == TaskStatus.COMPLETED:
         authorize(current_user, "task:complete", task)
 
+    if updates:
+        action = (
+            "task.assigned"
+            if "assignee_id" in updates and updates["assignee_id"] != old_assignee_id
+            else "task.updated"
+        )
+        record_activity(
+            db,
+            actor=current_user,
+            action=action,
+            resource_type="Task",
+            resource_id=task.id,
+            resource_name=task.title,
+            project_id=task.project_id,
+            description=f"Updated task '{task.title}'.",
+        )
+
+        if "assignee_id" in updates and task.assignee_id != old_assignee_id:
+            if task.assignee_id is not None:
+                create_notification(
+                    db,
+                    recipient_id=task.assignee_id,
+                    actor_id=current_user.id,
+                    title="Task assigned to you",
+                    message=f"You were assigned to '{task.title}' in '{task.project.name}'.",
+                    notification_type="task_assigned",
+                    project_id=task.project_id,
+                    task_id=task.id,
+                )
+        elif task.assignee_id is not None and any(
+            k in updates for k in ("status", "priority", "due_date", "title")
+        ):
+            create_notification(
+                db,
+                recipient_id=task.assignee_id,
+                actor_id=current_user.id,
+                title="Task updated",
+                message=f"Task '{task.title}' was updated.",
+                notification_type="task_updated",
+                project_id=task.project_id,
+                task_id=task.id,
+            )
+
     db.commit()
     return _get_task_or_404(db, task.id)
 
@@ -146,7 +216,20 @@ def delete_task(db: Session, current_user: User, task_id: int) -> None:
     task = _get_task_or_404(db, task_id)
     authorize(current_user, "task:delete", task)
 
+    deleted_id = task.id
+    deleted_title = task.title
+    project_id = task.project_id
     db.delete(task)
+    record_activity(
+        db,
+        actor=current_user,
+        action="task.deleted",
+        resource_type="Task",
+        resource_id=deleted_id,
+        resource_name=deleted_title,
+        project_id=project_id,
+        description=f"Deleted task '{deleted_title}'.",
+    )
     db.commit()
 
 
@@ -156,5 +239,25 @@ def complete_task(db: Session, current_user: User, task_id: int) -> Task:
     authorize(current_user, "task:complete", task)
 
     task.status = TaskStatus.COMPLETED
+    record_activity(
+        db,
+        actor=current_user,
+        action="task.completed",
+        resource_type="Task",
+        resource_id=task.id,
+        resource_name=task.title,
+        project_id=task.project_id,
+        description=f"Completed task '{task.title}'.",
+    )
+    create_notification(
+        db,
+        recipient_id=task.creator_id,
+        actor_id=current_user.id,
+        title="Task completed",
+        message=f"'{task.title}' was marked Completed by {current_user.name}.",
+        notification_type="task_completed",
+        project_id=task.project_id,
+        task_id=task.id,
+    )
     db.commit()
     return _get_task_or_404(db, task.id)

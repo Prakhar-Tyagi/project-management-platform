@@ -55,5 +55,11 @@
         "right": ["title", "description", "priority", "due_date"]
       }
     ]
+  },
+  "notification:update": {
+    "match": "all",
+    "conditions": [
+      { "left": "user.id", "op": "eq", "right": "resource.recipient_id" }
+    ]
   }
 }

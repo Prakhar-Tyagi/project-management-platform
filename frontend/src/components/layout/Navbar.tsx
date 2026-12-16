@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { AUTH_CHANGE_EVENT, getToken, logoutUser } from "@/lib/auth";
 
@@ -60,6 +61,7 @@ export function Navbar() {
           <ThemeToggle />
           {isAuthenticated ? (
             <>
+              <NotificationBell />
               <Link
                 href="/dashboard"
                 className="whitespace-nowrap rounded-lg px-3 py-2 text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 sm:px-3.5"

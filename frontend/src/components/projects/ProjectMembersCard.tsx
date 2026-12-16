@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ErrorAlert } from "@/components/ui/ErrorAlert";
 import { ApiError } from "@/lib/api";
 import { addProjectMember, removeProjectMember } from "@/lib/projects";
+import { triggerNotificationsRefresh } from "@/lib/notifications";
 import type { Project, ProjectMember, User, UserSummary } from "@/types/api";
 
 interface ProjectMembersCardProps {
@@ -32,6 +33,7 @@ export function ProjectMembersCard({
     setError(null);
     await addProjectMember(project.id, user.id);
     await onProjectUpdated();
+    triggerNotificationsRefresh();
   }
 
   async function handleConfirmRemove() {

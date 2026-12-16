@@ -8,6 +8,7 @@ import {
   AuthenticatedShell,
   useAuthenticatedUser,
 } from "@/components/layout/AuthenticatedShell";
+import { ActivityTimeline } from "@/components/projects/ActivityTimeline";
 import { ProjectFormModal } from "@/components/projects/ProjectFormModal";
 import { ProjectMembersCard } from "@/components/projects/ProjectMembersCard";
 import { TaskSection } from "@/components/tasks/TaskSection";
@@ -32,6 +33,7 @@ function ProjectDetailContent() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [activityRefreshKey, setActivityRefreshKey] = useState(0);
 
   const loadProject = useCallback(async () => {
     if (!Number.isInteger(projectId) || projectId <= 0) {
@@ -64,6 +66,7 @@ function ProjectDetailContent() {
     }
     const updated = await updateProject(project.id, payload);
     setProject(updated);
+    setActivityRefreshKey((k) => k + 1);
   }
 
   async function handleDeleteProject() {
@@ -186,11 +189,23 @@ function ProjectDetailContent() {
       <ProjectMembersCard
         project={project}
         currentUser={user}
-        onProjectUpdated={loadProject}
+        onProjectUpdated={async () => {
+          await loadProject();
+          setActivityRefreshKey((k) => k + 1);
+        }}
       />
 
       {/* Tasks */}
-      <TaskSection project={project} />
+      <TaskSection
+        project={project}
+        onActivityChange={() => setActivityRefreshKey((k) => k + 1)}
+      />
+
+      {/* Activity Timeline */}
+      <ActivityTimeline
+        projectId={project.id}
+        refreshKey={activityRefreshKey}
+      />
 
       <ProjectFormModal
         open={editOpen}

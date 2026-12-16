@@ -1,4 +1,11 @@
+from app.schemas.activity import ActivityListResponse, ActivityResponse
 from app.schemas.dashboard import DashboardStatsResponse
+from app.schemas.notification import (
+    MarkAllReadResponse,
+    NotificationListResponse,
+    NotificationResponse,
+    UnreadCountResponse,
+)
 from app.schemas.project import (
     ProjectCreate,
     ProjectMemberAdd,
@@ -22,9 +29,14 @@ from app.schemas.user import (
 )
 
 __all__ = [
+    "ActivityListResponse",
+    "ActivityResponse",
     "DashboardStatsResponse",
     "LoginRequest",
     "LogoutResponse",
+    "MarkAllReadResponse",
+    "NotificationListResponse",
+    "NotificationResponse",
     "ProjectCreate",
     "ProjectMemberAdd",
     "ProjectMemberResponse",
@@ -35,6 +47,7 @@ __all__ = [
     "TaskResponse",
     "TaskUpdate",
     "TokenResponse",
+    "UnreadCountResponse",
     "UserCreate",
     "UserResponse",
     "UserSummary",

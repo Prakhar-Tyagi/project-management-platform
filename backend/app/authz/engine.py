@@ -10,11 +10,17 @@ POLICIES_PATH = Path(__file__).resolve().parent / "policies.json"
 _ENV_ROOTS = ("user", "resource", "context")
 
 
+def _format_action_label(action: str) -> str:
+    """Convert an internal action like 'task:update' into a readable verb."""
+    return action.split(":", 1)[-1].replace("_", " ")
+
+
 class AuthorizationError(HTTPException):
     """Raised when a user is not authorized to perform an action."""
 
     def __init__(self, action: str, detail: Optional[str] = None) -> None:
-        message = detail or f"Not authorized to perform '{action}'."
+        action_label = _format_action_label(action)
+        message = detail or f"Not authorized to perform '{action_label}'."
         super().__init__(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=message,

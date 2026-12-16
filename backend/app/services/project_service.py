@@ -8,6 +8,8 @@ from app.authz import authorize
 from app.models.project import Project, ProjectMember
 from app.models.user import User
 from app.schemas.project import ProjectCreate, ProjectMemberAdd, ProjectUpdate
+from app.services.activity_service import record_activity
+from app.services.notification_service import create_notification
 
 
 def get_project_or_404(db: Session, project_id: int) -> Project:
@@ -45,6 +47,16 @@ def create_project(
         user_id=current_user.id,
     )
     db.add(owner_membership)
+    record_activity(
+        db,
+        actor=current_user,
+        action="project.created",
+        resource_type="Project",
+        resource_id=project.id,
+        resource_name=project.name,
+        project_id=project.id,
+        description=f"Created project '{project.name}'.",
+    )
     db.commit()
     return get_project_or_404(db, project.id)
 
@@ -93,6 +105,18 @@ def update_project(
     for field, value in updates.items():
         setattr(project, field, value)
 
+    if updates:
+        record_activity(
+            db,
+            actor=current_user,
+            action="project.updated",
+            resource_type="Project",
+            resource_id=project.id,
+            resource_name=project.name,
+            project_id=project.id,
+            description=f"Updated project '{project.name}'.",
+        )
+
     db.commit()
     return get_project_or_404(db, project.id)
 
@@ -102,7 +126,19 @@ def delete_project(db: Session, current_user: User, project_id: int) -> None:
     project = get_project_or_404(db, project_id)
     authorize(current_user, "project:delete", project)
 
+    deleted_id = project.id
+    deleted_name = project.name
     db.delete(project)
+    record_activity(
+        db,
+        actor=current_user,
+        action="project.deleted",
+        resource_type="Project",
+        resource_id=deleted_id,
+        resource_name=deleted_name,
+        project_id=deleted_id,
+        description=f"Deleted project '{deleted_name}'.",
+    )
     db.commit()
 
 
@@ -140,6 +176,25 @@ def add_project_member(
         user_id=member_in.user_id,
     )
     db.add(membership)
+    record_activity(
+        db,
+        actor=current_user,
+        action="project.member_added",
+        resource_type="Project",
+        resource_id=project.id,
+        resource_name=project.name,
+        project_id=project.id,
+        description=f"Added {target_user.name} ({target_user.email}) to project '{project.name}'.",
+    )
+    create_notification(
+        db,
+        recipient_id=target_user.id,
+        actor_id=current_user.id,
+        title="Added to project",
+        message=f"You were added to project '{project.name}' by {current_user.name}.",
+        notification_type="project_member_added",
+        project_id=project.id,
+    )
     db.commit()
     return db.scalar(
         select(ProjectMember)
@@ -176,5 +231,21 @@ def remove_project_member(
             detail="Project member not found.",
         )
 
+    removed_user = db.scalar(select(User).where(User.id == user_id))
+    removed_label = (
+        f"{removed_user.name} ({removed_user.email})"
+        if removed_user is not None
+        else f"User #{user_id}"
+    )
     db.delete(membership)
+    record_activity(
+        db,
+        actor=current_user,
+        action="project.member_removed",
+        resource_type="Project",
+        resource_id=project.id,
+        resource_name=project.name,
+        project_id=project.id,
+        description=f"Removed {removed_label} from project '{project.name}'.",
+    )
     db.commit()

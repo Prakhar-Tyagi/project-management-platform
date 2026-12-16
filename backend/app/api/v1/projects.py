@@ -42,7 +42,15 @@ def list_projects(
     return project_service.list_user_projects(db, current_user)
 
 
-@router.get("/{project_id}", response_model=ProjectResponse)
+@router.get(
+    "/{project_id}",
+    response_model=ProjectResponse,
+    responses={
+        401: {"description": "Not authenticated."},
+        403: {"description": "Not a member of this project."},
+        404: {"description": "Project not found."},
+    },
+)
 def get_project(
     project_id: int,
     db: Session = Depends(get_db),
@@ -52,7 +60,15 @@ def get_project(
     return project_service.get_project(db, current_user, project_id)
 
 
-@router.patch("/{project_id}", response_model=ProjectResponse)
+@router.patch(
+    "/{project_id}",
+    response_model=ProjectResponse,
+    responses={
+        401: {"description": "Not authenticated."},
+        403: {"description": "Only the project owner may update the project."},
+        404: {"description": "Project not found."},
+    },
+)
 def update_project(
     project_id: int,
     project_in: ProjectUpdate,
@@ -63,7 +79,15 @@ def update_project(
     return project_service.update_project(db, current_user, project_id, project_in)
 
 
-@router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{project_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        401: {"description": "Not authenticated."},
+        403: {"description": "Only the project owner may delete the project."},
+        404: {"description": "Project not found."},
+    },
+)
 def delete_project(
     project_id: int,
     db: Session = Depends(get_db),
@@ -88,6 +112,12 @@ def list_members(
     "/{project_id}/members",
     response_model=ProjectMemberResponse,
     status_code=status.HTTP_201_CREATED,
+    responses={
+        401: {"description": "Not authenticated."},
+        403: {"description": "Only the project owner may add members."},
+        404: {"description": "Project or user not found."},
+        409: {"description": "User is already a project member."},
+    },
 )
 def add_member(
     project_id: int,
@@ -102,6 +132,12 @@ def add_member(
 @router.delete(
     "/{project_id}/members/{user_id}",
     status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        400: {"description": "Cannot remove the project owner."},
+        401: {"description": "Not authenticated."},
+        403: {"description": "Only the project owner may remove members."},
+        404: {"description": "Project or membership not found."},
+    },
 )
 def remove_member(
     project_id: int,

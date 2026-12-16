@@ -20,6 +20,7 @@ router = APIRouter(tags=["Authentication"])
     "/register",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
+    responses={409: {"description": "Email is already registered."}},
 )
 def register(
     user_in: UserCreate,
@@ -29,7 +30,11 @@ def register(
     return auth_service.register_user(db, user_in)
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    responses={401: {"description": "Invalid email or password."}},
+)
 def login(
     login_in: LoginRequest,
     db: Session = Depends(get_db),
@@ -38,7 +43,11 @@ def login(
     return auth_service.login_user(db, login_in)
 
 
-@router.get("/me", response_model=UserResponse)
+@router.get(
+    "/me",
+    response_model=UserResponse,
+    responses={401: {"description": "Missing, invalid, or expired Bearer token."}},
+)
 def read_current_user(
     current_user: User = Depends(get_current_user),
 ) -> User:
